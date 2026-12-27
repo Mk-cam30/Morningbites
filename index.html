@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="km" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Morning Bites — អាហារពេលព្រឹកសុខភាព (ភ្នំពេញ)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Kantumruy Pro (Khmer + Latin) & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Kantumruy Pro"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FFFDF9',
+              100: '#FAF5EB',
+              200: '#F1E6D4',
+              300: '#E5D3B8',
+            },
+            leaf: {
+              50: '#F0F9F2',
+              100: '#DCF2E1',
+              500: '#2E7D4A',
+              600: '#25663C',
+              700: '#1B4D2D',
+            },
+            toast: {
+              400: '#D49A5A',
+              500: '#B87B3B',
+              600: '#9A632B',
+            },
+            espresso: {
+              500: '#7B6859',
+              700: '#4E3F34',
+              900: '#2A211B',
+            },
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(42, 33, 27, 0.10)',
+            card: '0 4px 20px -6px rgba(42, 33, 27, 0.08)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Smooth reveal & float animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+    .card-hover {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px -12px rgba(42, 33, 27, 0.14);
+    }
+    /* Hide scrollbar for category pills on mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-cream-50 text-espresso-900 font-sans antialiased pb-28 sm:pb-24">
+
+  <!-- Toast Notification (replaces alert) -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden opacity-0 transition-opacity duration-300 pointer-events-none">
+    <div class="bg-espresso-900 text-cream-50 px-5 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-sm font-medium whitespace-nowrap">
+      <span id="toastIcon">✅</span>
+      <span id="toastMsg">រួចរាល់!</span>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-cream-50/90 backdrop-blur-md border-b border-cream-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex items-center gap-2.5 group shrink-0">
+        <div class="w-10 h-10 rounded-2xl bg-leaf-500 text-white flex items-center justify-center text-xl shadow-sm group-hover:scale-105 transition-transform">
+          🥪
+        </div>
+        <div>
+          <span class="block font-extrabold text-base sm:text-lg leading-tight text-espresso-900 tracking-tight">Morning Bites</span>
+          <span class="block text-[11px] font-medium text-leaf-600 leading-tight" data-i18n="brandTag">អាហារពេលព្រឹកសុខភាព</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-espresso-700">
+        <a href="#menu" class="hover:text-leaf-600 transition-colors" data-i18n="navMenu">ម៉ឺនុយ</a>
+        <a href="#location" class="hover:text-leaf-600 transition-colors" data-i18n="navLocation">ទីតាំង</a>
+        <a href="#order" class="hover:text-leaf-600 transition-colors" data-i18n="navOrder">កម្ម៉ង់ទុកមុន</a>
+      </nav>
+
+      <!-- Actions: Status pill (desktop) + Language Toggle -->
+      <div class="flex items-center gap-2.5">
+        <div id="headerStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cream-100 text-espresso-700 border border-cream-200">
+          <span class="w-2 h-2 rounded-full bg-leaf-500 animate-pulse"></span>
+          <span id="headerStatusText">កំពុងពិនិត្យម៉ោង...</span>
+        </div>
+
+        <button
+          id="langToggle"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-cream-100 hover:bg-cream-200 border border-cream-300 text-xs sm:text-sm font-bold text-espresso-900 transition-colors cursor-pointer"
+          aria-label="Toggle Language"
+        >
+          <span id="langLabel">ខ្មែរ / EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="relative overflow-hidden bg-gradient-to-b from-cream-100/90 to-cream-50 pt-8 pb-12 sm:pt-12 sm:pb-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 items-center">
+      <!-- Hero Copy -->
+      <div class="lg:col-span-7 text-center lg:text-left">
+        <!-- Mobile Live Status Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-cream-200 shadow-sm text-xs sm:text-sm font-semibold mb-4">
+          <span id="heroStatusDot" class="w-2.5 h-2.5 rounded-full bg-leaf-500 animate-pulse"></span>
+          <span id="heroStatusText" class="text-espresso-900">កំពុងពិនិត្យម៉ោងបើកហាង...</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-espresso-900 leading-tight mb-4" data-i18n="heroTitle">
+          អាហារពេលព្រឹកស្រស់ៗ<br class="hidden sm:block" />
+          <span class="text-leaf-600">ដើម្បីសុខភាពល្អ</span> នៅភ្នំពេញ
+        </h1>
+
+        <p class="text-base sm:text-lg text-espresso-700 max-w-xl mx-auto lg:mx-0 mb-6 leading-relaxed" data-i18n="heroSubtitle">
+          នំប៉័ងសាំងវ៉ិច បន្លែស្រស់ចំហុយ សាឡាត់ និងភេសជ្ជៈធម្មជាតិ ធ្វើថ្មីៗរៀងរាល់ព្រឹក។ <strong>សម្រាប់មកយកផ្ទាល់ប៉ុណ្ណោះ</strong> ចន្លោះម៉ោង <strong>6:00 ព្រឹក – 3:00 រសៀល</strong> (ទទួលកម្ម៉ង់ត្រឹម 12:00 ថ្ងៃត្រង់) នៅម៉ាត 2500 1 M Store, ផ្លូវលេខ 598 ក្បែរស្ដុប Camko City។
+        </p>
+
+        <!-- Key Highlights Pills -->
+        <div class="flex flex-wrap justify-center lg:justify-start gap-2.5 mb-7 text-xs sm:text-sm font-semibold">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-leaf-50 text-leaf-700 border border-leaf-500/20">
+            🛍️ <span data-i18n="pillPickup">សម្រាប់មកយកផ្ទាល់ប៉ុណ្ណោះ</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white text-espresso-700 border border-cream-200">
+            🕕 <span data-i18n="pillHours">6:00 ព្រឹក – 3:00 រសៀល</span>
+          </span>
+          <a href="tel:015993192" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white hover:bg-cream-100 text-espresso-900 border border-cream-200 transition-colors">
+            📞 <span>015 993 192</span>
+          </a>
+        </div>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-col sm:flex-row justify-center lg:justify-start gap-3">
+          <a href="#menu" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-leaf-500 hover:bg-leaf-600 text-white font-bold text-sm sm:text-base shadow-soft transition-all">
+            <span>🍽️</span>
+            <span data-i18n="ctaMenu">មើលម៉ឺនុយទាំងអស់</span>
+          </a>
+          <a href="https://maps.app.goo.gl/1AMHxt9mCXDaKhGC6" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white hover:bg-cream-100 text-espresso-900 border border-cream-300 font-bold text-sm sm:text-base transition-all">
+            <span>📍</span>
+            <span data-i18n="ctaMap">មើលផែនទី Google Maps</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Hero Visual Showcase -->
+      <div class="lg:col-span-5">
+        <div class="relative bg-white rounded-3xl p-4 sm:p-5 border border-cream-200 shadow-soft animate-float">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="aspect-square rounded-2xl overflow-hidden bg-cream-100 relative flex items-center justify-center">
+              <img src="images/Chicken&Egg1.jpeg" alt="Chicken & Egg Sandwich" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="hidden absolute inset-0 flex-col items-center justify-center text-center p-2 bg-cream-100">
+                <span class="text-4xl mb-1">🥪</span>
+                <span class="text-xs font-bold text-espresso-700">Chicken &amp; Egg</span>
+              </div>
+            </div>
+            <div class="aspect-square rounded-2xl overflow-hidden bg-cream-100 relative flex items-center justify-center">
+              <img src="images/Salad rolls.jpeg" alt="Salad Rolls" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="hidden absolute inset-0 flex-col items-center justify-center text-center p-2 bg-leaf-50">
+                <span class="text-4xl mb-1">🥗</span>
+                <span class="text-xs font-bold text-leaf-700">សាឡាត់</span>
+              </div>
+            </div>
+            <div class="aspect-square rounded-2xl overflow-hidden bg-cream-100 relative flex items-center justify-center">
+              <img src="images/Steamed veggie with egg.jpeg" alt="Steamed Veggie with Egg" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="hidden absolute inset-0 flex-col items-center justify-center text-center p-2 bg-cream-100">
+                <span class="text-4xl mb-1">🥦</span>
+                <span class="text-xs font-bold text-espresso-700">Steamed Veggie</span>
+              </div>
+            </div>
+            <div class="aspect-square rounded-2xl overflow-hidden bg-cream-100 relative flex items-center justify-center">
+              <img src="images/Roselle Drink.jpeg" alt="ទឹកម្ជូរព្រឹក" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="hidden absolute inset-0 flex-col items-center justify-center text-center p-2 bg-rose-50">
+                <span class="text-4xl mb-1">🥤</span>
+                <span class="text-xs font-bold text-rose-700">ទឹកម្ជូរព្រឹក</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 bg-cream-100 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold text-espresso-500" data-i18n="heroBadgeLabel">តម្លៃសមរម្យចាប់ពី</p>
+              <p class="text-sm sm:text-base font-extrabold text-espresso-900">2,000 រៀល <span class="text-toast-500 font-bold">($0.50)</span></p>
+            </div>
+            <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-leaf-500 text-white text-xs font-bold" data-i18n="heroFresh">
+              ✨ ធ្វើថ្មីរាល់ព្រឹក
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu Section -->
+  <main id="menu" class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <div>
+        <span class="inline-block text-xs font-bold uppercase tracking-wider text-leaf-600 mb-1" data-i18n="menuEyebrow">ម៉ឺនុយប្រចាំថ្ងៃ</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-espresso-900" data-i18n="menuTitle">ជ្រើសរើសអាហារពេលព្រឹករបស់អ្នក</h2>
+      </div>
+      <!-- Quick Category Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="filterPills">
+        <button data-filter="all" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-espresso-900 text-white whitespace-nowrap cursor-pointer transition-colors" data-i18n="filterAll">ទាំងអស់</button>
+        <button data-filter="sandwich" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-espresso-700 border border-cream-200 hover:bg-cream-100 whitespace-nowrap cursor-pointer transition-colors" data-i18n="filterSandwich">សាំងវ៉ិច</button>
+        <button data-filter="veggie" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-espresso-700 border border-cream-200 hover:bg-cream-100 whitespace-nowrap cursor-pointer transition-colors" data-i18n="filterVeggie">បន្លែសុខភាព</button>
+        <button data-filter="drink" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-espresso-700 border border-cream-200 hover:bg-cream-100 whitespace-nowrap cursor-pointer transition-colors" data-i18n="filterDrink">ភេសជ្ជៈពេលព្រឹក</button>
+      </div>
+    </div>
+
+    <!-- Grouped Menu Container (Rendered dynamically via JS) -->
+    <div id="menuContainer" class="space-y-10"></div>
+
+    <!-- Add-on Card Section -->
+    <div class="mt-10 bg-gradient-to-r from-cream-100 to-white border-2 border-dashed border-toast-400/50 rounded-3xl p-5 sm:p-6 shadow-card">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-amber-100 flex items-center justify-center text-3xl shrink-0">
+            🥚
+          </div>
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-toast-500/15 text-toast-600 mb-1" data-i18n="addonBadge">បន្ថែម (Add-on)</span>
+            <h3 class="text-lg font-extrabold text-espresso-900" id="addonName">ថែមពងមាន់ ២ គ្រាប់</h3>
+            <p class="text-sm text-espresso-700" id="addonDesc">ពងមាន់ស្ងោរស្រស់ៗ សម្រាប់បន្ថែមប្រូតេអ៊ីនពេលព្រឹក។</p>
+            <p class="text-sm font-extrabold text-leaf-600 mt-1">1,500 រៀល <span class="text-espresso-500 font-semibold">/ $0.38</span></p>
+          </div>
+        </div>
+        <div id="addonControl" class="flex items-center justify-end gap-3 shrink-0">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Location & Pickup Info Section -->
+  <section id="location" class="bg-cream-100/70 border-y border-cream-200 py-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="grid md:grid-cols-2 gap-6 items-stretch">
+        <!-- Info Card -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-card flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-leaf-600 mb-1" data-i18n="locEyebrow">ទីតាំងមកយកផ្ទាល់</span>
+            <h2 class="text-2xl font-extrabold text-espresso-900 mb-4" data-i18n="locTitle">ព័ត៌មានហាង Morning Bites</h2>
+
+            <div class="space-y-3.5 text-sm sm:text-base text-espresso-700">
+              <p class="flex items-start gap-3">
+                <span class="text-xl leading-none mt-0.5">📍</span>
+                <span><strong class="text-espresso-900" data-i18n="locAddressLabel">អាសយដ្ឋាន៖</strong> នៅម៉ាត 2500 1 M Store, ផ្លូវលេខ 598 ក្បែរស្ដុប Camko City</span>
+              </p>
+              <p class="flex items-start gap-3">
+                <span class="text-xl leading-none mt-0.5">🛍️</span>
+                <span><strong class="text-espresso-900" data-i18n="locServiceLabel">សេវាកម្ម៖</strong> <span data-i18n="locServiceValue">សម្រាប់មកយកផ្ទាល់ប៉ុណ្ណោះ (Pickup Only)</span></span>
+              </p>
+              <p class="flex items-start gap-3">
+                <span class="text-xl leading-none mt-0.5">🕕</span>
+                <span><strong class="text-espresso-900" data-i18n="locHoursLabel">ម៉ោងបើកលក់៖</strong> <span data-i18n="locHoursValue">6:00 ព្រឹក – 3:00 រសៀល (ទទួលកម្ម៉ង់ត្រឹម 12:00 ថ្ងៃត្រង់)</span></span>
+              </p>
+              <p class="flex items-start gap-3">
+                <span class="text-xl leading-none mt-0.5">📞</span>
+                <span><strong class="text-espresso-900" data-i18n="locPhoneLabel">ទូរស័ព្ទទំនាក់ទំនង៖</strong> <a href="tel:015993192" class="text-leaf-600 font-bold hover:underline">015 993 192</a></span>
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 mt-6">
+            <a href="https://maps.app.goo.gl/1AMHxt9mCXDaKhGC6" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-leaf-500 hover:bg-leaf-600 text-white font-bold text-sm transition-colors">
+              <span>🗺️</span>
+              <span data-i18n="ctaMap">មើលផែនទី Google Maps</span>
+            </a>
+            <a href="tel:015993192" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-cream-100 hover:bg-cream-200 text-espresso-900 border border-cream-300 font-bold text-sm transition-colors">
+              <span>📞</span>
+              <span data-i18n="ctaCall">ហៅទៅ 015 993 192</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Visual Reminder Card -->
+        <div class="bg-leaf-600 text-white rounded-3xl p-6 sm:p-8 shadow-card flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-8 -bottom-8 text-[140px] opacity-10 select-none pointer-events-none">🌅</div>
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold mb-4">
+              <span>⚡</span>
+              <span data-i18n="tipBadge">ការកម្ម៉ង់ងាយស្រួលតាម Telegram</span>
+            </div>
+            <h3 class="text-2xl font-extrabold mb-3" data-i18n="tipTitle">កម្ម៉ង់ទុកមុន មិនចាំបាច់រង់ចាំយូរ!</h3>
+            <ul class="space-y-3 text-sm sm:text-base text-leaf-50">
+              <li class="flex items-start gap-2.5">
+                <span class="font-bold text-white">1.</span>
+                <span data-i18n="tipStep1">ជ្រើសរើសមុខម្ហូប និងភេសជ្ជៈដែលអ្នកចូលចិត្តខាងលើ។</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="font-bold text-white">2.</span>
+                <span data-i18n="tipStep2">ជ្រើសរើសថ្ងៃ (ថ្ងៃនេះ ឬថ្ងៃស្អែក) និងម៉ោងមកយកចន្លោះ 6:00 AM – 3:00 PM។</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="font-bold text-white">3.</span>
+                <span data-i18n="tipStep3">ចុចប៊ូតុង “ផ្ញើការកម្ម៉ង់តាម Telegram” ដើម្បីផ្ញើសារមកកាន់ពួកយើង។</span>
+              </li>
+            </ul>
+          </div>
+          <a href="#order" class="mt-6 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white text-leaf-700 hover:bg-cream-50 font-extrabold text-sm transition-colors">
+            <span data-i18n="tipCta">ទៅកាន់កន្លែងបញ្ជាទិញ</span>
+            <span>↓</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order Builder Section -->
+  <section id="order" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+    <div class="text-center max-w-2xl mx-auto mb-8">
+      <span class="inline-block text-xs font-bold uppercase tracking-wider text-leaf-600 mb-1" data-i18n="orderEyebrow">បញ្ជាទិញទុកមុន</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-espresso-900 mb-2" data-i18n="orderTitle">បំពេញព័ត៌មាន &amp; ផ្ញើតាម Telegram</h2>
+      <p class="text-sm sm:text-base text-espresso-700" data-i18n="orderSubtitle">ជ្រើសរើសថ្ងៃ និងម៉ោងមកយកផ្ទាល់ នៅម៉ាត 2500 1 M Store, ផ្លូវលេខ 598 ក្បែរស្ដុប Camko City។</p>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Form Left -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-7 border border-cream-200 shadow-card">
+        <!-- Live Time Notice -->
+        <div id="dateLockNotice" class="mb-5 bg-leaf-50 border border-leaf-500/20 rounded-2xl px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-leaf-700">
+          <span>ℹ️</span>
+          <span id="dateLockNoticeText">កំពុងពិនិត្យម៉ោងនៅភ្នំពេញ...</span>
+        </div>
+
+        <div class="space-y-5">
+          <!-- Date Picker -->
+          <div>
+            <label class="block text-sm font-bold text-espresso-900 mb-2" data-i18n="labelDate">ថ្ងៃមកយកផ្ទាល់ (Pickup Date)</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" id="btnDateToday" class="date-btn px-4 py-3 rounded-2xl border-2 font-bold text-sm transition-all cursor-pointer flex items-center justify-center gap-2">
+                <span>📅</span>
+                <span data-i18n="dateToday">ថ្ងៃនេះ</span>
+              </button>
+              <button type="button" id="btnDateTomorrow" class="date-btn px-4 py-3 rounded-2xl border-2 font-bold text-sm transition-all cursor-pointer flex items-center justify-center gap-2">
+                <span>🌅</span>
+                <span data-i18n="dateTomorrow">ថ្ងៃស្អែក</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Time Slot Select -->
+          <div>
+            <label for="pickupTime" class="block text-sm font-bold text-espresso-900 mb-2" data-i18n="labelTime">ម៉ោងមកយក (6:00 AM – 3:00 PM)</label>
+            <select id="pickupTime" class="w-full px-4 py-3 rounded-2xl bg-cream-50 border border-cream-300 text-espresso-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-leaf-500">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <!-- Customer Name & Phone -->
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="custName" class="block text-sm font-bold text-espresso-900 mb-1.5" data-i18n="labelName">ឈ្មោះរបស់អ្នក (ស្រេចចិត្ត)</label>
+              <input id="custName" type="text" class="w-full px-4 py-3 rounded-2xl bg-cream-50 border border-cream-300 text-sm focus:outline-none focus:ring-2 focus:ring-leaf-500" data-i18n-placeholder="phName" placeholder="ឧ. សុខា" />
+            </div>
+            <div>
+              <label for="custPhone" class="block text-sm font-bold text-espresso-900 mb-1.5" data-i18n="labelPhone">លេខទូរស័ព្ទ (ស្រេចចិត្ត)</label>
+              <input id="custPhone" type="tel" class="w-full px-4 py-3 rounded-2xl bg-cream-50 border border-cream-300 text-sm focus:outline-none focus:ring-2 focus:ring-leaf-500" placeholder="012 345 678" />
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div>
+            <label for="custNote" class="block text-sm font-bold text-espresso-900 mb-1.5" data-i18n="labelNote">ចំណាំបន្ថែម (ស្រេចចិត្ត)</label>
+            <textarea id="custNote" rows="2" class="w-full px-4 py-3 rounded-2xl bg-cream-50 border border-cream-300 text-sm focus:outline-none focus:ring-2 focus:ring-leaf-500" data-i18n-placeholder="phNote" placeholder="ឧ. មិនដាក់ទឹកជ្រលក់, កុំដាក់ទឹកកក..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary & Telegram Right -->
+      <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-7 border border-cream-200 shadow-card">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-extrabold text-espresso-900" data-i18n="summaryTitle">សង្ខេបការកម្ម៉ង់</h3>
+          <button type="button" id="clearCartBtn" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer" data-i18n="clearCart">សម្អាតកន្ត្រក</button>
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cartItemsList" class="divide-y divide-cream-200 mb-4 max-h-60 overflow-y-auto pr-1">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Totals -->
+        <div class="bg-cream-100 rounded-2xl p-4 mb-5 space-y-1">
+          <div class="flex items-center justify-between text-sm font-semibold text-espresso-700">
+            <span data-i18n="totalItemsLabel">ចំនួនមុខសរុប</span>
+            <span id="summaryCount">0</span>
+          </div>
+          <div class="flex items-baseline justify-between pt-1">
+            <span class="text-base font-extrabold text-espresso-900" data-i18n="totalLabel">សរុបត្រូវបង់</span>
+            <div class="text-right">
+              <p id="summaryTotalRiel" class="text-xl font-extrabold text-leaf-600">0 រៀល</p>
+              <p id="summaryTotalUsd" class="text-xs font-bold text-espresso-500">$0.00</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formatted Message Preview -->
+        <div class="mb-4">
+          <p class="text-xs font-bold text-espresso-500 mb-1.5" data-i18n="previewLabel">សារដែលនឹងផ្ញើទៅ Telegram៖</p>
+          <pre id="messagePreview" class="bg-cream-50 border border-cream-200 rounded-2xl p-3 text-xs text-espresso-700 whitespace-pre-wrap font-sans leading-relaxed max-h-40 overflow-y-auto"></pre>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-2.5">
+          <button type="button" id="sendTelegramBtn" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#229ED9] hover:bg-[#1b8bc0] text-white font-extrabold text-sm sm:text-base shadow-sm transition-colors cursor-pointer">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
+            </svg>
+            <span data-i18n="btnTelegram">ផ្ញើការកម្ម៉ង់តាម Telegram</span>
+          </button>
+
+          <button type="button" id="copyOrderBtn" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-cream-100 hover:bg-cream-200 text-espresso-900 border border-cream-300 font-bold text-sm transition-colors cursor-pointer">
+            <span>📋</span>
+            <span data-i18n="btnCopy">ចម្លងសារ Order (Copy)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-cream-100 border-t border-cream-200 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-espresso-700 text-center sm:text-left">
+      <div>
+        <p class="font-extrabold text-espresso-900">Morning Bites • នៅម៉ាត 2500 1 M Store, ផ្លូវលេខ 598 ក្បែរស្ដុប Camko City</p>
+        <p class="text-xs mt-0.5" data-i18n="footerInfo">6:00 ព្រឹក – 3:00 រសៀល (ទទួលកម្ម៉ង់ត្រឹម 12:00 ថ្ងៃត្រង់) • 015 993 192</p>
+      </div>
+      <div class="text-xs text-espresso-500">© <span id="yearNow"></span> Morning Bites Phnom Penh</div>
+    </div>
+  </footer>
+
+  <!-- Back to Top Button (Positioned above mobile sticky cart bar) -->
+  <button
+    id="backToTopBtn"
+    type="button"
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    class="fixed right-4 bottom-24 sm:bottom-8 z-30 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-leaf-600 hover:bg-leaf-700 text-white text-xs sm:text-sm font-bold shadow-lg transition-all duration-300 opacity-0 pointer-events-none cursor-pointer"
+    aria-label="Back to Top"
+  >
+    <span>↑</span>
+    <span data-i18n="btnTop">ខាងលើ</span>
+  </button>
+
+  <!-- Mobile Sticky Cart Bar -->
+  <div id="stickyCartBar" class="fixed bottom-3 left-3 right-3 z-40 max-w-lg mx-auto transition-all duration-300 translate-y-24 opacity-0 pointer-events-none">
+    <a href="#order" class="flex items-center justify-between gap-3 bg-espresso-900 text-cream-50 px-5 py-3.5 rounded-2xl shadow-xl hover:bg-espresso-700 transition-colors">
+      <div class="flex items-center gap-3">
+        <span id="stickyCount" class="w-8 h-8 rounded-full bg-leaf-500 text-white font-extrabold text-sm flex items-center justify-center">0</span>
+        <div>
+          <p id="stickyTotalRiel" class="text-sm font-extrabold leading-tight">0 រៀល</p>
+          <p id="stickyTotalUsd" class="text-xs text-cream-300 font-semibold leading-tight">$0.00</p>
+        </div>
+      </div>
+      <div class="inline-flex items-center gap-1.5 text-sm font-bold text-cream-50">
+        <span data-i18n="stickyCta">មើលកន្ត្រក &amp; កម្ម៉ង់</span>
+        <span>→</span>
+      </div>
+    </a>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // =========================================================================
+    // CONFIGURATION (Update TELEGRAM_USERNAME with your real handle if desired)
+    // =========================================================================
+    const TELEGRAM_USERNAME = ''; // Leave empty to fall back to TELEGRAM_PHONE
+    const TELEGRAM_PHONE = '+85515993192';
+    const FULL_ADDRESS = 'នៅម៉ាត 2500 1 M Store, ផ្លូវលេខ 598 ក្បែរស្ដុប Camko City';
+    const MAPS_URL = 'https://maps.app.goo.gl/1AMHxt9mCXDaKhGC6';
+    const CONTACT_PHONE_DISPLAY = '015 993 192';
+
+    // =========================================================================
+    // MENU DATA (3 Groups + Add-on)
+    // =========================================================================
+    const MENU_GROUPS = [
+      { key: 'sandwich', title: { kh: '🥪 សាំងវ៉ិច (Sandwich)', en: '🥪 Sandwiches' } },
+      { key: 'veggie', title: { kh: '🥗 បន្លែសុខភាព (Veggie)', en: '🥗 Fresh Veggies' } },
+      { key: 'drink', title: { kh: '🥤 ភេសជ្ជៈពេលព្រឹក (Morning Drink)', en: '🥤 Morning Drinks' } },
+    ];
+
+    const MENU_ITEMS = [
+      {
+        id: 'chicken-egg',
+        category: 'sandwich',
+        riel: 3000,
+        usd: 0.75,
+        image: 'images/Chicken&Egg1.jpeg',
+        emoji: '🥪',
+        name: { kh: 'សាំងវ៉ិចសាច់មាន់ និងពងមាន់', en: 'Chicken & Egg Sandwich' },
+        desc: {
+          kh: 'ពងមាន់ស្ថិតនៅក្នុងស្រទាប់សាំងវ៉ិចស្រាប់ មិនមែនថែមពងខាងក្រៅទេ។',
+          en: 'The egg is layered INSIDE the sandwich bread (not served on the side).',
+        },
+      },
+      {
+        id: 'corn-sandwich',
+        category: 'sandwich',
+        riel: 2500,
+        usd: 0.63,
+        image: 'images/Corn sandwich1.jpeg',
+        emoji: '🌽',
+        name: { kh: 'សាំងវ៉ិចពោត', en: 'Corn Sandwich' },
+        desc: {
+          kh: 'ពោតផ្អែមឈ្ងុយឆ្ងាញ់ ជាមួយនំប៉័ងទន់ និងបន្លែស្រស់ៗ។',
+          en: 'Sweet creamy corn with soft bread and crisp fresh veggies.',
+        },
+      },
+      {
+        id: 'pressed-sandwich',
+        category: 'sandwich',
+        riel: 2000,
+        usd: 0.50,
+        image: 'images/Pressed sandwich.jpeg',
+        emoji: '🍞',
+        name: { kh: 'សាំងវ៉ិចគៀប', en: 'Pressed Sandwich' },
+        desc: {
+          kh: 'នំប៉័ងគៀបក្តៅៗ ស្រួយក្រៅទន់ក្នុង រសជាតិឈ្ងុយឆ្ងាញ់។',
+          en: 'Golden toasted pressed sandwich, warm and convenient to grab.',
+        },
+      },
+      {
+        id: 'salad-rolls',
+        category: 'veggie',
+        riel: 3000,
+        usd: 0.75,
+        image: 'images/Salad rolls.jpeg',
+        emoji: '🥗',
+        name: { kh: 'សាឡាត់', en: 'Salad Rolls' },
+        desc: {
+          kh: 'បន្លែស្រស់ចម្រុះពណ៌ មូរថ្មីៗ ជាមួយទឹកជ្រលក់រសជាតិឆ្ងាញ់។',
+          en: 'Fresh colorful veggie salad rolls served with creamy dipping sauce.',
+        },
+      },
+      {
+        id: 'steamed-veggie-egg',
+        category: 'veggie',
+        riel: 3000,
+        usd: 0.75,
+        image: 'images/Steamed veggie with egg.jpeg',
+        emoji: '🥦',
+        name: { kh: 'បន្លែចំហុយជាមួយពងមាន់', en: 'Steamed Veggie with Egg' },
+        desc: {
+          kh: 'ពោត ការ៉ុត ល្ពៅ ប្រូខូលីចំហុយស្រស់ៗ ជាមួយពងមាន់ស្ងោរ ១ គ្រាប់។',
+          en: 'Steamed corn, carrot, pumpkin & broccoli with a wholesome boiled egg.',
+        },
+      },
+      {
+        id: 'roselle-drink',
+        category: 'drink',
+        riel: 3000,
+        usd: 0.75,
+        image: 'images/Roselle Drink.jpeg',
+        emoji: '🌺',
+        name: { kh: 'ទឹកម្ជូរព្រឹក', en: 'Roselle Drink' },
+        desc: {
+          kh: 'ភេសជ្ជៈផ្កាទឹកម្ជូរព្រឹកធម្មជាតិ ជួយស្រស់ស្រាយពេលព្រឹក។',
+          en: 'Natural chilled roselle drink, refreshing and rich in vitamin C.',
+        },
+      },
+      {
+        id: 'snow-fungus-drink',
+        category: 'drink',
+        riel: 3000,
+        usd: 0.75,
+        image: 'images/Snow Fungus Drink.jpeg',
+        emoji: '🍯',
+        name: { kh: 'ទឹកត្រចៀកកាំព្រិល', en: 'Snow Fungus Drink' },
+        desc: {
+          kh: 'ភេសជ្ជៈត្រចៀកកាំព្រិលធម្មជាតិ ជាមួយពុទ្រាក្រហម និងមៀនស្ងួត។',
+          en: 'Natural chilled snow fungus drink with red dates, goji & longan.',
+        },
+      },
+    ];
+
+    const ADDON_ITEM = {
+      id: 'addon-2-eggs',
+      riel: 1500,
+      usd: 0.38,
+      name: { kh: 'ថែមពងមាន់ ២ គ្រាប់', en: '2 Eggs' },
+      desc: {
+        kh: 'ពងមាន់ស្ងោរស្រស់ៗ ២ គ្រាប់ សម្រាប់បន្ថែមប្រូតេអ៊ីនពេលព្រឹក។',
+        en: 'Two fresh boiled eggs to add extra morning protein.',
+      },
+    };
+
+    // =========================================================================
+    // TRANSLATIONS (Khmer Default + English)
+    // =========================================================================
+    const I18N = {
+      kh: {
+        brandTag: 'អាហារពេលព្រឹកសុខភាព',
+        navMenu: 'ម៉ឺនុយ',
+        navLocation: 'ទីតាំង',
+        navOrder: 'កម្ម៉ង់ទុកមុន',
+        heroTitle: 'អាហារពេលព្រឹកស្រស់ៗ<br class="hidden sm:block" /><span class="text-leaf-600">ដើម្បីសុខភាពល្អ</span> នៅភ្នំពេញ',
+        heroSubtitle: 'នំប៉័ងសាំងវ៉ិច បន្លែស្រស់ចំហុយ សាឡាត់ និងភេសជ្ជៈធម្មជាតិ ធ្វើថ្មីៗរៀងរាល់ព្រឹក។ <strong>សម្រាប់មកយកផ្ទាល់ប៉ុណ្ណោះ</strong> ចន្លោះម៉ោង <strong>6:00 ព្រឹក – 3:00 រសៀល</strong> (ទទួលកម្ម៉ង់ត្រឹម 12:00 ថ្ងៃត្រង់) នៅម៉ាត 2500 1 M Store, ផ្លូវលេខ 598 ក្បែរស្ដុប Camko City។',
+        pillPickup: 'សម្រាប់មកយកផ្ទាល់ប៉ុណ្ណោះ',
+        pillHours: '6:00 ព្រឹក – 3:00 រសៀល',
+        ctaMenu: 'មើលម៉ឺនុយទាំងអស់',
+        ctaMap: 'មើលផែនទី Google Maps',
+        ctaCall: 'ហៅទៅ 015 993 192',
+        heroBadgeLabel: 'តម្លៃសមរម្យចាប់ពី',
+        heroFresh: '✨ ធ្វើថ្មីរាល់ព្រឹក',
+        menuEyebrow: 'ម៉ឺនុយប្រចាំថ្ងៃ',
+        menuTitle: 'ជ្រើសរើសអាហារពេលព្រឹករបស់អ្នក',
+        filterAll: 'ទាំងអស់',
+        filterSandwich: 'សាំងវ៉ិច',
+        filterVeggie: 'បន្លែសុខភាព',
+        filterDrink: 'ភេសជ្ជៈពេលព្រឹក',
+        addonBadge: 'បន្ថែម (Add-on)',
+        addBtn: 'បន្ថែម',
+        locEyebrow: 'ទីតាំងមកយកផ្ទាល់',
+        locTitle: 'ព័ត៌មានហាង Morning Bites',
+        locAddressLabel: 'អាសយដ្ឋាន៖',
+        locServiceLabel: 'សេវាកម្ម៖',
+        locServiceValue: 'សម្រាប់មកយកផ្ទាល់ប៉ុណ្ណោះ (Pickup Only)',
+        locHoursLabel: 'ម៉ោងបើកលក់៖',
+        locHoursValue: '6:00 ព្រឹក – 3:00 រសៀល (ទទួលកម្ម៉ង់ត្រឹម 12:00 ថ្ងៃត្រង់)',
+        locPhoneLabel: 'ទូរស័ព្ទទំនាក់ទំនង៖',
+        tipBadge: 'ការកម្ម៉ង់ងាយស្រួលតាម Telegram',
+        tipTitle: 'កម្ម៉ង់ទុកមុន មិនចាំបាច់រង់ចាំយូរ!',
+        tipStep1: 'ជ្រើសរើសមុខម្ហូប និងភេសជ្ជៈដែលអ្នកចូលចិត្តខាងលើ។',
+        tipStep2: 'ជ្រើសរើសថ្ងៃ (ថ្ងៃនេះ ឬថ្ងៃស្អែក) និងម៉ោងមកយកចន្លោះ 6:00 AM – 3:00 PM។',
+        tipStep3: 'ចុចប៊ូតុង “ផ្ញើការកម្ម៉ង់តាម Telegram” ដើម្បីផ្ញើសារមកកាន់ពួកយើង។',
+        tipCta: 'ទៅកាន់កន្លែងបញ្ជាទិញ',
+        orderEyebrow: 'បញ្ជាទិញទុកមុន',
+        orderTitle: 'បំពេញព័ត៌មាន & ផ្ញើតាម Telegram',
+        orderSubtitle: 'ជ្រើសរើសថ្ងៃ និងម៉ោងមកយកផ្ទាល់ នៅម៉ាត 2500 1 M Store, ផ្លូវលេខ 598 ក្បែរស្ដុប Camko City។',
+        labelDate: 'ថ្ងៃមកយកផ្ទាល់ (Pickup Date)',
+        dateToday: 'ថ្ងៃនេះ',
+        dateTomorrow: 'ថ្ងៃស្អែក',
+        labelTime: 'ម៉ោងមកយក (6:00 AM – 3:00 PM)',
+        labelName: 'ឈ្មោះរបស់អ្នក (ស្រេចចិត្ត)',
+        phName: 'ឧ. សុខា',
+        labelPhone: 'លេខទូរស័ព្ទ (ស្រេចចិត្ត)',
+        labelNote: 'ចំណាំបន្ថែម (ស្រេចចិត្ត)',
+        phNote: 'ឧ. មិនដាក់ទឹកជ្រលក់, កុំដាក់ទឹកកក...',
+        summaryTitle: 'សង្ខេបការកម្ម៉ង់',
+        clearCart: 'សម្អាតកន្ត្រក',
+        emptyCart: 'កន្ត្រកនៅទំនេរ។ សូមជ្រើសរើសមុខម្ហូបខាងលើ!',
+        totalItemsLabel: 'ចំនួនមុខសរុប',
+        totalLabel: 'សរុបត្រូវបង់',
+        previewLabel: 'សារដែលនឹងផ្ញើទៅ Telegram៖',
+        btnTelegram: 'ផ្ញើការកម្ម៉ង់តាម Telegram',
+        btnCopy: 'ចម្លងសារ Order (Copy)',
+        footerInfo: '6:00 ព្រឹក – 3:00 រសៀល (ទទួលកម្ម៉ង់ត្រឹម 12:00 ថ្ងៃត្រង់) • 015 993 192',
+        stickyCta: 'មើលកន្ត្រក & កម្ម៉ង់',
+        btnTop: 'ខាងលើ',
+      },
+      en: {
+        brandTag: 'Healthy Morning Food',
+        navMenu: 'Menu',
+        navLocation: 'Location',
+        navOrder: 'Pre-Order',
+        heroTitle: 'Fresh Healthy Breakfast<br class="hidden sm:block" /><span class="text-leaf-600">Made Daily</span> in Phnom Penh',
+        heroSubtitle: 'Wholesome sandwiches, salad rolls, warm steamed veggies, and natural morning drinks made fresh daily. <strong>Pickup only</strong> from <strong>6:00 AM – 3:00 PM</strong> (orders accepted until 12:00 PM) at នៅម៉ាត 2500 1 M Store, ផ្លូវលេខ 598 ក្បែរស្ដុប Camko City.',
+        pillPickup: 'Pickup Only',
+        pillHours: '6:00 AM – 3:00 PM',
+        ctaMap: 'Open Google Maps',
+        ctaCall: 'Call 015 993 192',
+        heroBadgeLabel: 'Starting from just',
+        heroFresh: '✨ Fresh Every Morning',
+        menuEyebrow: 'Daily Menu',
+        menuTitle: 'Pick Your Morning Favorites',
+        filterAll: 'All',
+        filterSandwich: 'Sandwiches',
+        filterVeggie: 'Veggies',
+        filterDrink: 'Morning Drinks',
+        addonBadge: 'Add-on',
+        addBtn: 'Add',
+        locEyebrow: 'Pickup Location',
+        locTitle: 'Morning Bites Details',
+        locAddressLabel: 'Address:',
+        locServiceLabel: 'Service:',
+        locServiceValue: 'Pickup Only',
+        locHoursLabel: 'Hours:',
+        locHoursValue: '6:00 AM – 3:00 PM (Order cutoff 12:00 PM)',
+        locPhoneLabel: 'Contact Phone:',
+        tipBadge: 'Easy Telegram Pre-Order',
+        tipTitle: 'Order Ahead & Skip the Wait!',
+        tipStep1: 'Choose your favorite breakfast items and morning drinks above.',
+        tipStep2: 'Select pickup date (Today or Tomorrow) and time between 6:00 AM – 3:00 PM.',
+        tipStep3: 'Tap “Send via Telegram” to send your formatted order message directly.',
+        tipCta: 'Go to Order Builder',
+        orderEyebrow: 'Pre-Order',
+        orderTitle: 'Fill Details & Send via Telegram',
+        orderSubtitle: 'Pickup only at នៅម៉ាត 2500 1 M Store, ផ្លូវលេខ 598 ក្បែរស្ដុប Camko City.',
+        labelDate: 'Pickup Date',
+        dateToday: 'Today',
+        dateTomorrow: 'Tomorrow',
+        labelTime: 'Pickup Time (6:00 AM – 3:00 PM)',
+        labelName: 'Your Name (optional)',
+        phName: 'e.g. Sokha',
+        labelPhone: 'Phone Number (optional)',
+        labelNote: 'Extra Note (optional)',
+        phNote: 'e.g. No sauce, less ice...',
+        summaryTitle: 'Order Summary',
+        clearCart: 'Clear Cart',
+        emptyCart: 'Your cart is empty. Add items from the menu above!',
+        totalItemsLabel: 'Total Items',
+        totalLabel: 'Total Amount',
+        previewLabel: 'Telegram Message Preview:',
+        btnTelegram: 'Send via Telegram',
+        btnCopy: 'Copy Order Message',
+        footerInfo: '6:00 AM – 3:00 PM (Order cutoff 12:00 PM) • 015 993 192',
+        stickyCta: 'View Cart & Order',
+        btnTop: 'Top',
+      },
+    };
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let currentLang = 'kh'; // Default Khmer
+    let currentFilter = 'all';
+    let cart = {}; // { itemId: qty }
+    let pickupDateChoice = 'today'; // 'today' or 'tomorrow'
+    let canPickupToday = true;
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function formatRiel(amount) {
+      return `${amount.toLocaleString('en-US')} រៀល`;
+    }
+
+    function formatUsd(amount) {
+      return `$${amount.toFixed(2)}`;
+    }
+
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => toast.classList.remove('opacity-0'));
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2400);
+    }
+
+    function getPhnomPenhNow() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Phnom_Penh',
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(now);
+
+      const map = {};
+      parts.forEach((p) => (map[p.type] = p.value));
+      return {
+        hour: parseInt(map.hour, 10) % 24,
+        minute: parseInt(map.minute, 10),
+        year: map.year,
+        month: map.month,
+        day: map.day,
+      };
+    }
+
+    // =========================================================================
+    // LIVE STATUS & DATE/TIME LOGIC
+    // =========================================================================
+    function updateStatusAndDateLogic() {
+      const pp = getPhnomPenhNow();
+      const isOpenNow = pp.hour >= 6 && pp.hour < 15;
+      canPickupToday = pp.hour < 12;
+
+      if (!canPickupToday) {
+        pickupDateChoice = 'tomorrow';
+      }
+
+      const statusTextKh = isOpenNow
+        ? (pp.hour < 12
+            ? 'បើកលក់ឥឡូវនេះ (6:00 AM – 3:00 PM) • កម្ម៉ង់ថ្ងៃនេះបាន'
+            : 'បើកលក់ឥឡូវនេះ • កម្ម៉ង់អនឡាញសម្រាប់ថ្ងៃស្អែក')
+        : pp.hour < 6
+          ? 'បើកលក់ម៉ោង 6:00 ព្រឹកនេះ — កម្ម៉ង់ទុកមុនបាន'
+          : 'បិទលក់សម្រាប់ថ្ងៃនេះ — កម្ម៉ង់សម្រាប់ថ្ងៃស្អែក';
+      const statusTextEn = isOpenNow
+        ? (pp.hour < 12
+            ? 'Open Now (6:00 AM – 3:00 PM) • Same-day order open'
+            : 'Open Now • Pre-orders open for Tomorrow')
+        : pp.hour < 6
+          ? 'Opens at 6:00 AM Today — Pre-order Open'
+          : 'Pre-order Open for Tomorrow Morning';
+
+      const statusText = currentLang === 'kh' ? statusTextKh : statusTextEn;
+      const dotClass = isOpenNow ? 'bg-leaf-500 animate-pulse' : 'bg-toast-500';
+
+      const hText = document.getElementById('headerStatusText');
+      const heroText = document.getElementById('heroStatusText');
+      const heroDot = document.getElementById('heroStatusDot');
+      if (hText) hText.textContent = statusText;
+      if (heroText) heroText.textContent = statusText;
+      if (heroDot) heroDot.className = `w-2.5 h-2.5 rounded-full ${dotClass}`;
+
+      const noticeEl = document.getElementById('dateLockNoticeText');
+      if (noticeEl) {
+        if (canPickupToday) {
+          noticeEl.textContent = currentLang === 'kh'
+            ? 'ម៉ោងបច្ចុប្បន្ននៅភ្នំពេញមិនទាន់ដល់ 12:00 ថ្ងៃត្រង់ទេ — អ្នកអាចជ្រើសរើសមកយក “ថ្ងៃនេះ” ឬ “ថ្ងៃស្អែក” បាន។'
+            : 'Current Phnom Penh time is before 12:00 PM noon — you may pick up Today or Tomorrow.';
+        } else {
+          noticeEl.textContent = currentLang === 'kh'
+            ? 'ម៉ោងបច្ចុប្បន្ននៅភ្នំពេញលើសពី 12:00 ថ្ងៃត្រង់ហើយ — ទទួលកម្ម៉ង់សម្រាប់មកយក “ថ្ងៃស្អែក”។'
+            : 'Current Phnom Penh time is after 12:00 PM noon — orders are now for Tomorrow.';
+        }
+      }
+
+      renderDateButtons();
+    }
+
+    function renderDateButtons() {
+      const btnToday = document.getElementById('btnDateToday');
+      const btnTomorrow = document.getElementById('btnDateTomorrow');
+
+      btnToday.disabled = !canPickupToday;
+      if (!canPickupToday) {
+        btnToday.className = 'date-btn px-4 py-3 rounded-2xl border-2 border-cream-200 bg-cream-100 text-espresso-500/50 font-bold text-sm cursor-not-allowed flex items-center justify-center gap-2 line-through';
+      } else if (pickupDateChoice === 'today') {
+        btnToday.className = 'date-btn px-4 py-3 rounded-2xl border-2 border-leaf-500 bg-leaf-50 text-leaf-700 font-bold text-sm cursor-pointer flex items-center justify-center gap-2';
+      } else {
+        btnToday.className = 'date-btn px-4 py-3 rounded-2xl border-2 border-cream-200 bg-white text-espresso-700 hover:bg-cream-50 font-bold text-sm cursor-pointer flex items-center justify-center gap-2';
+      }
+
+      if (pickupDateChoice === 'tomorrow') {
+        btnTomorrow.className = 'date-btn px-4 py-3 rounded-2xl border-2 border-leaf-500 bg-leaf-50 text-leaf-700 font-bold text-sm cursor-pointer flex items-center justify-center gap-2';
+      } else {
+        btnTomorrow.className = 'date-btn px-4 py-3 rounded-2xl border-2 border-cream-200 bg-white text-espresso-700 hover:bg-cream-50 font-bold text-sm cursor-pointer flex items-center justify-center gap-2';
+      }
+    }
+
+    function populateTimeSlots() {
+      const select = document.getElementById('pickupTime');
+      const slots = [
+        '06:00 AM', '06:30 AM',
+        '07:00 AM', '07:30 AM',
+        '08:00 AM', '08:30 AM',
+        '09:00 AM', '09:30 AM',
+        '10:00 AM', '10:30 AM',
+        '11:00 AM', '11:30 AM',
+        '12:00 PM', '12:30 PM',
+        '01:00 PM', '01:30 PM',
+        '02:00 PM', '02:30 PM',
+        '03:00 PM',
+      ];
+      select.innerHTML = slots
+        .map((s) => `<option value="${s}">${s}</option>`)
+        .join('');
+      select.value = '07:30 AM';
+    }
+
+    // =========================================================================
+    // RENDER MENU & ADD-ON
+    // =========================================================================
+    function renderQtyControlHtml(itemId) {
+      const qty = cart[itemId] || 0;
+      if (qty === 0) {
+        return `
+          <button type="button" onclick="updateQty('${itemId}', 1)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-leaf-500 hover:bg-leaf-600 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer">
+            <span>+</span>
+            <span>${I18N[currentLang].addBtn}</span>
+          </button>
+        `;
+      }
+      return `
+        <div class="inline-flex items-center gap-2 bg-cream-100 rounded-xl p-1 border border-cream-200">
+          <button type="button" onclick="updateQty('${itemId}', -1)" class="w-8 h-8 rounded-lg bg-white hover:bg-cream-200 text-espresso-900 font-extrabold text-base flex items-center justify-center shadow-sm cursor-pointer">−</button>
+          <span class="w-6 text-center font-extrabold text-sm text-espresso-900">${qty}</span>
+          <button type="button" onclick="updateQty('${itemId}', 1)" class="w-8 h-8 rounded-lg bg-leaf-500 hover:bg-leaf-600 text-white font-extrabold text-base flex items-center justify-center shadow-sm cursor-pointer">+</button>
+        </div>
+      `;
+    }
+
+    function renderMenu() {
+      const container = document.getElementById('menuContainer');
+      const groupsToRender = currentFilter === 'all'
+        ? MENU_GROUPS
+        : MENU_GROUPS.filter((g) => g.key === currentFilter);
+
+      container.innerHTML = groupsToRender.map((group) => {
+        const items = MENU_ITEMS.filter((item) => item.category === group.key);
+        const cardsHtml = items.map((item) => `
+          <article class="bg-white rounded-3xl border border-cream-200 shadow-card overflow-hidden flex flex-col card-hover">
+            <div class="aspect-square bg-cream-100 relative overflow-hidden flex items-center justify-center">
+              <img
+                src="${item.image}"
+                alt="${item.name.en}"
+                class="w-full h-full object-cover"
+                loading="lazy"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              />
+              <div class="hidden absolute inset-0 flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-cream-100 to-cream-50">
+                <span class="text-5xl mb-2">${item.emoji}</span>
+                <span class="text-xs font-bold text-espresso-500">${item.name[currentLang]}</span>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-espresso-900 leading-snug mb-1">
+                  ${item.name[currentLang]}
+                </h3>
+                <p class="text-xs sm:text-sm text-espresso-700 leading-relaxed">
+                  ${item.desc[currentLang]}
+                </p>
+              </div>
+              <div class="pt-2 border-t border-cream-100 flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-sm sm:text-base font-extrabold text-leaf-600">${formatRiel(item.riel)}</p>
+                  <p class="text-[11px] font-bold text-espresso-500">${formatUsd(item.usd)}</p>
+                </div>
+                <div id="ctrl-${item.id}">
+                  ${renderQtyControlHtml(item.id)}
+                </div>
+              </div>
+            </div>
+          </article>
+        `).join('');
+
+        return `
+          <section>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-espresso-900 mb-4 flex items-center gap-2">
+              ${group.title[currentLang]}
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              ${cardsHtml}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      // Render Add-on
+      document.getElementById('addonName').textContent = ADDON_ITEM.name[currentLang];
+      document.getElementById('addonDesc').textContent = ADDON_ITEM.desc[currentLang];
+      document.getElementById('addonControl').innerHTML = renderQtyControlHtml(ADDON_ITEM.id);
+    }
+
+    function updateQty(itemId, delta) {
+      const next = (cart[itemId] || 0) + delta;
+      if (next <= 0) {
+        delete cart[itemId];
+      } else {
+        cart[itemId] = next;
+      }
+      renderMenu();
+      updateCartUI();
+    }
+
+    // =========================================================================
+    // CART SUMMARY & TELEGRAM MESSAGE BUILDER
+    // =========================================================================
+    function getCartSummary() {
+      const allCatalog = [...MENU_ITEMS, ADDON_ITEM];
+      const lines = [];
+      let totalCount = 0;
+      let totalRiel = 0;
+      let totalUsd = 0;
+
+      allCatalog.forEach((item) => {
+        const qty = cart[item.id] || 0;
+        if (qty > 0) {
+          const lineRiel = qty * item.riel;
+          const lineUsd = qty * item.usd;
+          totalCount += qty;
+          totalRiel += lineRiel;
+          totalUsd += lineUsd;
+          lines.push({ item, qty, lineRiel, lineUsd });
+        }
+      });
+
+      return { lines, totalCount, totalRiel, totalUsd };
+    }
+
+    function buildOrderMessage() {
+      const { lines, totalRiel, totalUsd } = getCartSummary();
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const note = document.getElementById('custNote').value.trim();
+      const time = document.getElementById('pickupTime').value;
+      const dateLabel = pickupDateChoice === 'today'
+        ? (currentLang === 'kh' ? 'ថ្ងៃនេះ' : 'Today')
+        : (currentLang === 'kh' ? 'ថ្ងៃស្អែក' : 'Tomorrow');
+
+      if (lines.length === 0) {
+        return currentLang === 'kh'
+          ? 'សូមជ្រើសរើសមុខម្ហូបយ៉ាងតិច ១ មុខដើម្បីបង្កើតសារ Order។'
+          : 'Please add at least 1 item to generate your order message.';
+      }
+
+      const itemLines = lines
+        .map((l) => `• ${l.item.name[currentLang]} x${l.qty} = ${formatRiel(l.lineRiel)} (${formatUsd(l.lineUsd)})`)
+        .join('\n');
+
+      if (currentLang === 'kh') {
+        let msg = `🌅 ការកម្ម៉ង់អាហារ Morning Bites\n`;
+        msg += `-------------------------\n`;
+        if (name) msg += `👤 ឈ្មោះ៖ ${name}\n`;
+        if (phone) msg += `📞 លេខទូរស័ព្ទ៖ ${phone}\n`;
+        msg += `📅 ថ្ងៃមកយក៖ ${dateLabel}\n`;
+        msg += `🕒 ម៉ោងមកយក៖ ${time}\n`;
+        msg += `📍 ទីតាំង៖ ${FULL_ADDRESS} (មកយកផ្ទាល់)\n\n`;
+        msg += `មុខម្ហូប៖\n${itemLines}\n`;
+        msg += `-------------------------\n`;
+        msg += `💰 សរុប៖ ${formatRiel(totalRiel)} (${formatUsd(totalUsd)})\n`;
+        if (note) msg += `📝 ចំណាំ៖ ${note}\n`;
+        msg += `\nផែនទី៖ ${MAPS_URL}`;
+        return msg;
+      } else {
+        let msg = `🌅 Morning Bites Pre-Order\n`;
+        msg += `-------------------------\n`;
+        if (name) msg += `👤 Name: ${name}\n`;
+        if (phone) msg += `📞 Phone: ${phone}\n`;
+        msg += `📅 Pickup Date: ${dateLabel}\n`;
+        msg += `🕒 Pickup Time: ${time}\n`;
+        msg += `📍 Location: ${FULL_ADDRESS} (Pickup Only)\n\n`;
+        msg += `Items:\n${itemLines}\n`;
+        msg += `-------------------------\n`;
+        msg += `💰 Total: ${formatRiel(totalRiel)} (${formatUsd(totalUsd)})\n`;
+        if (note) msg += `📝 Note: ${note}\n`;
+        msg += `\nMap: ${MAPS_URL}`;
+        return msg;
+      }
+    }
+
+    function updateCartUI() {
+      const { lines, totalCount, totalRiel, totalUsd } = getCartSummary();
+
+      // Summary list
+      const listEl = document.getElementById('cartItemsList');
+      if (lines.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-espresso-500 py-4 text-center">${I18N[currentLang].emptyCart}</p>`;
+      } else {
+        listEl.innerHTML = lines.map((l) => `
+          <div class="py-2.5 flex items-center justify-between gap-2 text-sm">
+            <div class="min-w-0">
+              <p class="font-bold text-espresso-900 truncate">${l.item.name[currentLang]}</p>
+              <p class="text-xs text-espresso-500">x${l.qty} • ${formatRiel(l.lineRiel)} (${formatUsd(l.lineUsd)})</p>
+            </div>
+            <button type="button" onclick="updateQty('${l.item.id}', -1)" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg cursor-pointer shrink-0">−</button>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('summaryCount').textContent = totalCount;
+      document.getElementById('summaryTotalRiel').textContent = formatRiel(totalRiel);
+      document.getElementById('summaryTotalUsd').textContent = formatUsd(totalUsd);
+      document.getElementById('messagePreview').textContent = buildOrderMessage();
+
+      // Sticky bar
+      const sticky = document.getElementById('stickyCartBar');
+      document.getElementById('stickyCount').textContent = totalCount;
+      document.getElementById('stickyTotalRiel').textContent = formatRiel(totalRiel);
+      document.getElementById('stickyTotalUsd').textContent = formatUsd(totalUsd);
+
+      if (totalCount > 0) {
+        sticky.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+      } else {
+        sticky.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+      }
+    }
+
+    function sendViaTelegram() {
+      const { lines } = getCartSummary();
+      if (lines.length === 0) {
+        showToast(currentLang === 'kh' ? 'សូមជ្រើសរើសមុខម្ហូបសិន!' : 'Add an item first!', '⚠️');
+        return;
+      }
+      const target = TELEGRAM_USERNAME ? TELEGRAM_USERNAME.replace(/^@/, '') : TELEGRAM_PHONE;
+      const url = `https://t.me/${target}?text=${encodeURIComponent(buildOrderMessage())}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyOrderMessage() {
+      const { lines } = getCartSummary();
+      if (lines.length === 0) {
+        showToast(currentLang === 'kh' ? 'សូមជ្រើសរើសមុខម្ហូបសិន!' : 'Add an item first!', '⚠️');
+        return;
+      }
+      const text = buildOrderMessage();
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(currentLang === 'kh' ? 'បានចម្លងសារ Order រួចរាល់!' : 'Order message copied!', '📋');
+      } catch (err) {
+        showToast(currentLang === 'kh' ? 'មិនអាចចម្លងបានទេ' : 'Could not copy message', '⚠️');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // LANGUAGE SWITCHING
+    // =========================================================================
+    function applyLanguage() {
+      document.documentElement.lang = currentLang;
+      const dict = I18N[currentLang];
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) {
+          el.setAttribute('placeholder', dict[key]);
+        }
+      });
+
+      document.getElementById('langLabel').textContent = currentLang === 'kh' ? 'ខ្មែរ / EN' : 'EN / ខ្មែរ';
+      updateStatusAndDateLogic();
+      renderMenu();
+      updateCartUI();
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('yearNow').textContent = new Date().getFullYear();
+      populateTimeSlots();
+
+      // Language toggle
+      document.getElementById('langToggle').addEventListener('click', () => {
+        currentLang = currentLang === 'kh' ? 'en' : 'kh';
+        applyLanguage();
+      });
+
+      // Category filter pills
+      document.querySelectorAll('.filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.getAttribute('data-filter');
+          document.querySelectorAll('.filter-pill').forEach((b) => {
+            const active = b.getAttribute('data-filter') === currentFilter;
+            b.className = active
+              ? 'filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-espresso-900 text-white whitespace-nowrap cursor-pointer transition-colors'
+              : 'filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-espresso-700 border border-cream-200 hover:bg-cream-100 whitespace-nowrap cursor-pointer transition-colors';
+          });
+          renderMenu();
+        });
+      });
+
+      // Date choice buttons
+      document.getElementById('btnDateToday').addEventListener('click', () => {
+        if (!canPickupToday) return;
+        pickupDateChoice = 'today';
+        renderDateButtons();
+        updateCartUI();
+      });
+      document.getElementById('btnDateTomorrow').addEventListener('click', () => {
+        pickupDateChoice = 'tomorrow';
+        renderDateButtons();
+        updateCartUI();
+      });
+
+      // Form inputs update message preview live
+      ['pickupTime', 'custName', 'custPhone', 'custNote'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCartUI);
+        document.getElementById(id).addEventListener('change', updateCartUI);
+      });
+
+      // Cart actions
+      document.getElementById('clearCartBtn').addEventListener('click', () => {
+        cart = {};
+        renderMenu();
+        updateCartUI();
+        showToast(currentLang === 'kh' ? 'បានសម្អាតកន្ត្រករួចរាល់' : 'Cart cleared', '🗑️');
+      });
+      document.getElementById('sendTelegramBtn').addEventListener('click', sendViaTelegram);
+      document.getElementById('copyOrderBtn').addEventListener('click', copyOrderMessage);
+
+      // Show/hide Back to Top button on scroll
+      const backToTopBtn = document.getElementById('backToTopBtn');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 300) {
+          backToTopBtn.classList.remove('opacity-0', 'pointer-events-none');
+        } else {
+          backToTopBtn.classList.add('opacity-0', 'pointer-events-none');
+        }
+      });
+
+      // Initial render
+      applyLanguage();
+    });
+  </script>
+</body>
+</html>
